@@ -31,6 +31,8 @@ const setDesign = (change: Partial<Design>) => updateDraft((draft) => ({ ...draf
 const setImage = (field: keyof Draft["images"]) => (value: string) =>
   updateDraft((draft) => ({ ...draft, images: { ...draft.images, [field]: value } }));
 
+const setCta = (change: Partial<Draft["cta"]>) => updateDraft((draft) => ({ ...draft, cta: { ...draft.cta, ...change } }));
+
 type ErrorFor = (field: string) => string | undefined;
 
 function Details({ draft, errorFor }: { draft: Draft; errorFor: ErrorFor }) {
@@ -63,7 +65,7 @@ function Links({ draft, errorFor }: { draft: Draft; errorFor: ErrorFor }) {
   const filledIndex = (index: number) =>
     draft.socials.slice(0, index).filter(({ network, url }) => network.trim() || url.trim()).length;
   return (
-    <Section title="Links and button">
+    <Section title="Links and button" hint="All optional.">
       <ul className="space-y-4">
         {draft.socials.map((social, index) => (
           <li key={index} className="grid grid-cols-[2fr_3fr_auto] items-start gap-2">
@@ -89,10 +91,16 @@ function Links({ draft, errorFor }: { draft: Draft; errorFor: ErrorFor }) {
           Add a link
         </button>
       )}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <TextField label="Button text" value={draft.cta.label} error={errorFor("cta.label")} onChange={(label) => updateDraft((current) => ({ ...current, cta: { ...current.cta, label } }))} />
-        <TextField label="Button link" type="url" value={draft.cta.url} error={errorFor("cta.url")} onChange={(url) => updateDraft((current) => ({ ...current, cta: { ...current.cta, url } }))} />
-      </div>
+      <label className="mt-6 flex w-fit cursor-pointer items-center gap-2">
+        <input type="checkbox" checked={draft.cta.show} onChange={(event) => setCta({ show: event.target.checked })} className="size-5 accent-pen" />
+        Show a button
+      </label>
+      {draft.cta.show && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <TextField label="Button text" value={draft.cta.label} error={errorFor("cta.label")} onChange={(label) => setCta({ label })} />
+          <TextField label="Button link" type="url" value={draft.cta.url} error={errorFor("cta.url")} onChange={(url) => setCta({ url })} />
+        </div>
+      )}
     </Section>
   );
 }

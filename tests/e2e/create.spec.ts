@@ -174,6 +174,25 @@ test("optional text goes in the section the person chooses", async ({ page }) =>
   await expect(preview(page).getByText("Office hours 9 to 5")).toHaveCount(0);
 });
 
+test("the button can be turned off and on again without losing its text", async ({ page }) => {
+  await open(page);
+  const show = page.getByLabel("Show a button");
+  const button = preview(page).getByRole("link", { name: "Book a call" });
+  await expect(show).toBeChecked();
+  await expect(button).toBeVisible();
+  await show.uncheck();
+  await expect(button).toHaveCount(0);
+  await expect(page.getByLabel("Button text")).toHaveCount(0);
+  await expect(copyButton(page)).toBeEnabled();
+  await page.reload();
+  await expect(show).not.toBeChecked();
+  await expect(preview(page).locator("img")).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await show.check();
+  await expect(page.getByLabel("Button text")).toHaveValue("Book a call");
+  await expect(button).toBeVisible();
+});
+
 test("saved settings can be opened again", async ({ page }) => {
   await open(page);
   await page.getByLabel("Full name").fill("Saved Person");
