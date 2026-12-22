@@ -1,6 +1,8 @@
 ---
 name: animated-signature
 description: Make an animated email signature (GIF plus HTML with real links) from a person's own details. Use when someone asks for an email signature, an animated or moving signature, or a signature for Gmail, Outlook or Apple Mail. Runs a bundled generator, so the result is never hand-written.
+license: MIT
+compatibility: Needs Node.js 20.6 or newer with npm, and internet access the first time it runs.
 ---
 
 # Animated email signature
@@ -17,11 +19,10 @@ A bundled program draws the signature. Your job is to collect true details, run 
 
 ## Steps
 
-Run commands from any folder. `<skill>` is the folder that holds this file. Node 20.6 or newer is needed.
+Run commands from any folder. `<skill>` is the folder that holds this file. There is nothing to install: the first run sets itself up, which can take a minute and needs internet access.
 
-1. **Install once.** If `<skill>/node_modules` does not exist, run `npm install --prefix "<skill>"`.
-2. **Collect details.** You need a name and at least one of email, phone or website. If either is missing, ask for it in one short message and wait. You may mention that job title, company, address, photo, logo, social links and a button are optional. Do not ask about design unless the person cares; the defaults look good.
-3. **Write `signature.json`** in the person's folder. Include only fields you were given:
+1. **Collect details.** You need a name and at least one of email, phone or website. If either is missing, ask for it in one short message and wait. You may mention that job title, company, address, photo, logo, social links and a button are optional. Do not ask about design unless the person cares; the defaults look good.
+2. **Write `signature.json`** in the person's folder. Include only fields you were given:
 
    ```json
    {
@@ -36,14 +37,14 @@ Run commands from any folder. `<skill>` is the folder that holds this file. Node
    ```
 
    Remove `cta`, `socials`, `extras` and `images` when unused. `extras` holds any other text the person asks for, such as pronouns, office hours or a legal note. Its `place` is `role` (under the job title), `contact` (with the contact details) or `end` (at the bottom). Image paths are relative to `signature.json`.
-4. **Generate:**
+3. **Generate:**
 
    ```bash
    node "<skill>/scripts/generate.mjs" signature.json --out signature-output
    ```
 
-5. **Check.** Compare every entry in `data.used` with what the person told you. If anything differs, or a warning mentions a placeholder, fix `signature.json` and run it again. If a placeholder is really their detail, keep it.
-6. **Reply** with the details used, the design, the path to `copy.html`, and any warnings.
+4. **Check.** Compare every entry in `data.used` with what the person told you. If anything differs, or a warning mentions a placeholder, fix `signature.json` and run it again. If a placeholder is really their detail, keep it.
+5. **Reply** with the details used, the design, the path to `copy.html`, and any warnings.
 
 ## When it fails
 

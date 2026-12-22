@@ -1,4 +1,4 @@
-/** Packs the generator, its fonts and its one dependency into skills/animated-signature. */
+/** Packs the generator, its launcher and its fonts into skills/animated-signature. */
 import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { FONT_STYLES, FONT_WEIGHTS } from "../lib/platform/fonts";
@@ -19,7 +19,8 @@ if (!built.success) throw new AggregateError(built.logs, "The generator could no
 await mkdir(join(skill, "fonts"), { recursive: true });
 const fonts = FONT_STYLES.flatMap((style) => FONT_WEIGHTS.map((weight) => `plex-${style}-${weight}.woff2`));
 await Promise.all([
-  Bun.write(join(skill, "scripts/generate.mjs"), await built.outputs[0].text()),
+  Bun.write(join(skill, "scripts/engine.mjs"), await built.outputs[0].text()),
+  copyFile(join(root, "scripts/skill-launcher.mjs"), join(skill, "scripts/generate.mjs")),
   ...[...fonts, "LICENSE.txt"].map((name) => copyFile(join(root, "public/fonts", name), join(skill, "fonts", name))),
   copyFile(join(root, "LICENSE"), join(skill, "LICENSE")),
   Bun.write(
@@ -32,7 +33,7 @@ await Promise.all([
         type: "module",
         license: project.license,
         engines: { node: ">=20.6" },
-        dependencies: { [CANVAS]: project.dependencies[CANVAS] },
+        dependencies: { [CANVAS]: project.dependencies[CANVAS].replace(/^\^/, "") },
       },
       null,
       2,

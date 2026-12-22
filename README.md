@@ -74,23 +74,76 @@ bun run dev
 
 Open http://localhost:3000.
 
-## Use it from an AI agent
+## AI agent skill
 
-`skills/animated-signature` is a skill for Claude Code and other agents that read `SKILL.md` files. The agent collects your details and runs the bundled generator, so it never writes the signature itself. The generator:
+The `animated-signature` skill lets your AI agent make the signature for you. There is nothing to clone or copy, and it sets itself up the first time it runs.
+
+### Ask your agent
+
+Paste this into your agent:
+
+```text
+Install the skill with: npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -y
+Then use it to make my animated email signature.
+```
+
+### Or install it yourself
+
+Choose your agent and run its command in a terminal.
+
+#### Claude
+
+| Agent | Install command | Installed in |
+|---|---|---|
+| **Claude Code** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a claude-code` | `~/.claude/skills` |
+
+#### OpenAI
+
+| Agent | Install command | Installed in |
+|---|---|---|
+| **Codex** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a codex` | `~/.agents/skills` |
+
+#### Google
+
+| Agent | Install command | Installed in |
+|---|---|---|
+| **Antigravity** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a antigravity` | `~/.gemini/config/skills` |
+| **Antigravity CLI (`agy`)** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a antigravity-cli` | `~/.agents/skills` |
+| **Gemini CLI** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a gemini-cli` | `~/.agents/skills` |
+
+#### Editors and other agents
+
+| Agent | Install command | Installed in |
+|---|---|---|
+| **Cursor** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a cursor` | `~/.agents/skills` |
+| **GitHub Copilot** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a github-copilot` | `~/.agents/skills` |
+| **OpenCode** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g -a opencode` | `~/.agents/skills` |
+| **Any other agent** | `npx skills add MUKARRAM-ONE/AniSigMail --skill animated-signature -g` | Asks you to choose |
+
+The open-source [skills](https://github.com/vercel-labs/skills) installer supports more than 70 agents, including Windsurf, Cline, Roo Code and Kiro. See its [full list](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). It needs Node 22.20 or newer.
+
+Leave out `-g` to install the skill only in the current project.
+
+### Use it
+
+Start a new chat and ask:
+
+> Make me an animated email signature.
+
+### Update or remove it
+
+```bash
+npx skills update animated-signature -g
+npx skills remove animated-signature -g
+```
+
+### Why it does not make things up
+
+The agent never writes the signature itself. It runs the bundled generator, which:
 
 - reports every detail it used and every one left out, so the agent can check them against what you said;
 - warns about details that look like placeholders;
 - rejects unknown fields and invalid links.
-
-To install it for Claude Code, copy the folder and install its one dependency (Node 20.6 or newer):
-
-```bash
-mkdir -p ~/.claude/skills
-cp -r skills/animated-signature ~/.claude/skills/
-npm install --prefix ~/.claude/skills/animated-signature
-```
-
-Then ask: "Make me an animated email signature."
 
 The skill makes every layout and animation. Make it HD is only in the web app.
 

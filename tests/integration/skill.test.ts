@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ANIMATION_IDS } from "../../lib/engine/animations";
@@ -59,6 +59,19 @@ describe("packaged skill", () => {
       expect(result.warnings.join("\n")).toContain(field);
     }
   });
+  test("says what is needed when the one-time setup cannot run", async () => {
+    const copy = join(dir, "fresh");
+    cpSync(skill, copy, { recursive: true, filter: (path) => !path.includes("node_modules") });
+    const child = Bun.spawn(["node", join(copy, "scripts/generate.mjs"), "--options"], {
+      stdout: "pipe",
+      stderr: "ignore",
+      env: { ...process.env, npm_config_offline: "true", npm_config_cache: join(dir, "empty-cache") },
+    });
+    const result = JSON.parse(await new Response(child.stdout).text());
+    expect(await child.exited).toBe(1);
+    expect(result.success).toBe(false);
+    expect(result.error.message).toContain("internet access");
+  }, 30_000);
   test("rejects fields that do not exist", async () => {
     const { code, result } = await run(save("extra.json", input({ identity: { fax: "1" } as never })), "--out", join(dir, "extra"));
     expect(code).toBe(1);
