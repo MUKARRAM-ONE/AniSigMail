@@ -29,12 +29,13 @@ Run commands from any folder. `<skill>` is the folder that holds this file. Node
      "identity": { "name": "", "title": "", "company": "", "email": "", "phone": "", "website": "", "address": "" },
      "cta": { "label": "", "url": "" },
      "socials": [{ "network": "", "url": "" }],
+     "extras": [{ "text": "", "place": "contact" }],
      "images": { "photo": "", "logo": "" },
      "design": { "template": "card", "entrance": "slide", "animation": "ring", "accent": "#0f766e" }
    }
    ```
 
-   Remove `cta`, `socials` and `images` when unused. Image paths are relative to `signature.json`.
+   Remove `cta`, `socials`, `extras` and `images` when unused. `extras` holds any other text the person asks for, such as pronouns, office hours or a legal note. Its `place` is `role` (under the job title), `contact` (with the contact details) or `end` (at the bottom). Image paths are relative to `signature.json`.
 4. **Generate:**
 
    ```bash

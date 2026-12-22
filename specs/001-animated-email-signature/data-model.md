@@ -6,6 +6,7 @@
 - `cta`: optional `label` and `url`
 - `socials`: up to 8 of `network` and `url`
 - `images`: optional `photo` and `logo`, each an image data URL, public link, or local path (command line only)
+- `extras`: up to 6 of `text` and `place` (`role`, `contact`, `end`)
 - `design`: `template`, `motion` (`signature`, `picture`), `entrance` (`slide`, `right`, `rise`, `drop`, `wipe`, `zoom`, `type`), `animation`, `shape`, `accent`, `text`, `background`, `font`, `speed`, `loop`
 - `hostedGifUrl`: optional public link to the exported GIF
 

@@ -1,5 +1,6 @@
 import { ANIMATION_IDS } from "../lib/engine/animations";
 import { MOTION_IDS } from "../lib/engine/entrance";
+import { PLACE_IDS } from "../lib/engine/extras";
 import { ENTRANCE_IDS, FONT_IDS, SHAPE_IDS, SPEED_IDS, TEMPLATE_IDS, type Signature } from "../lib/engine/schema";
 
 const COLOR = "a color such as #0f766e";
@@ -12,6 +13,7 @@ export const OPTIONS = {
   },
   cta: { label: "button text", url: "web address" },
   socials: [{ network: "name shown, such as LinkedIn", url: "web address" }],
+  extras: [{ text: "any short text, such as office hours", place: PLACE_IDS }],
   images: { photo: "PNG, JPEG, GIF or WebP file, or public link", logo: "the same" },
   design: {
     template: TEMPLATE_IDS,
@@ -35,7 +37,7 @@ const FAKE_PHONE = /555\D*(010\D*)?01\d\d$|1234567|(\d)\1{6}/;
 const IDENTITY_FIELDS = ["name", "title", "company", "email", "phone", "website", "address"] as const;
 
 function details(signature: Signature): [field: string, value: string][] {
-  const { identity, cta, socials } = signature;
+  const { identity, cta, socials, extras } = signature;
   return [
     ...IDENTITY_FIELDS.map((field) => [`identity.${field}`, identity[field] ?? ""] as [string, string]),
     ["cta.label", cta?.label ?? ""],
@@ -44,6 +46,7 @@ function details(signature: Signature): [field: string, value: string][] {
       [`socials.${i}.network`, network],
       [`socials.${i}.url`, url],
     ]),
+    ...extras.map(({ text }, i): [string, string] => [`extras.${i}.text`, text]),
   ];
 }
 
@@ -54,7 +57,7 @@ export function describeDetails(signature: Signature) {
   const missing = all.filter(([field, value]) => !value && !field.startsWith("cta.")).map(([field]) => field);
   return {
     used: Object.fromEntries(all.filter(([, value]) => value)),
-    leftOut: [...missing, ...(signature.cta ? [] : ["cta"]), ...(signature.socials.length > 0 ? [] : ["socials"])],
+    leftOut: [...missing, ...(signature.cta ? [] : ["cta"]), ...(signature.socials.length > 0 ? [] : ["socials"]), ...(signature.extras.length > 0 ? [] : ["extras"])],
   };
 }
 

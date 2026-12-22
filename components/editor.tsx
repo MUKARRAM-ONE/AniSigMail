@@ -7,6 +7,7 @@ import type { Draft, IdentityField } from "@/lib/web/draft";
 import { updateDraft, type Snapshot } from "@/lib/web/draft-store";
 import { AnimationPicker } from "./animation-picker";
 import { Choice, ColorField, Section, TextField } from "./fields";
+import { ExtraText } from "./extra-text";
 import { PictureField } from "./picture-field";
 import { TemplateArt } from "./template-art";
 
@@ -104,6 +105,7 @@ export function Editor({ snapshot }: { snapshot: Snapshot }) {
   return (
     <form onSubmit={(event) => event.preventDefault()} aria-label="Signature editor">
       <Details draft={draft} errorFor={errorFor} />
+      <ExtraText extras={draft.extras} errorFor={errorFor} />
       <Section title="Picture" hint="Your initials are used until you add one. Uploads stay on this device.">
         <div className="grid gap-6 sm:grid-cols-2">
           <PictureField label="photo" value={draft.images.photo} error={errorFor("images.photo")} onChange={setImage("photo")} />

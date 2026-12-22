@@ -1,3 +1,4 @@
+import { extrasIn } from "./extras";
 import type { Context2D, FontPair } from "./platform";
 import type { Signature } from "./schema";
 import type { TemplateId } from "./templates";
@@ -30,7 +31,7 @@ export type Layout = { width: number; height: number; items: LayoutItem[] };
 
 type Line = { text: string; size: number; color: string; bold?: boolean; top?: number };
 type Block = { width: number; height: number; at: (x: number, y: number, centered?: boolean) => TextItem[] };
-type Content = { colors: Colors; name: string; role: string; contacts: string[]; block: (lines: Line[]) => Block };
+type Content = { colors: Colors; name: string; role: string[]; contacts: string[]; block: (lines: Line[]) => Block };
 
 const MAX_TEXT_WIDTH = 320;
 const LINE_HEIGHT = 1.45;
@@ -94,7 +95,7 @@ function makeBlock(ctx: Context2D, fonts: FontPair, lines: Line[]): Block {
 
 const headingLines = ({ name, role, colors }: Content): Line[] => [
   { text: name, size: 18, color: colors.text, bold: true },
-  ...(role ? [{ text: role, size: 13, color: colors.muted }] : []),
+  ...role.map((text) => ({ text, size: 13, color: colors.muted })),
 ];
 const contactLines = ({ contacts, colors }: Content): Line[] =>
   contacts.map((text, i) => ({ text, size: 13, color: colors.text, top: i === 0 ? 6 : 0 }));
@@ -155,7 +156,7 @@ function banner(content: Content): Layout {
   const { colors, name, role } = content;
   const title = content.block([
     { text: name, size: 20, color: colors.onFill, bold: true },
-    ...(role ? [{ text: role, size: 13, color: colors.onFill }] : []),
+    ...role.map((text) => ({ text, size: 13, color: colors.onFill })),
   ]);
   const text = content.block(contactLines(content));
   const bandHeight = title.height + PAD * 2;
@@ -178,7 +179,7 @@ function compact(content: Content): Layout {
   const { colors, name, role, contacts } = content;
   const text = content.block([
     { text: name, size: 15, color: colors.text, bold: true },
-    ...(role ? [{ text: role, size: 12, color: colors.muted }] : []),
+    ...role.map((text) => ({ text, size: 12, color: colors.muted })),
     ...(contacts.length > 0 ? [{ text: contacts.join(" · "), size: 12, color: colors.text, top: 2 }] : []),
   ]);
   const height = Math.max(SMALL_IMAGE, text.height);
@@ -207,8 +208,8 @@ export function layoutSignature(ctx: Context2D, signature: Signature, fonts: Fon
   const layout = LAYOUTS[signature.design.template]({
     colors: readableColors(signature).colors,
     name,
-    role: [title, company].filter(Boolean).join(", "),
-    contacts: [email, phone, address].filter((value) => value !== undefined),
+    role: [[title, company].filter(Boolean).join(", "), ...extrasIn(signature, "role")].filter(Boolean),
+    contacts: [email, phone, address, ...extrasIn(signature, "contact")].filter((value) => value !== undefined),
     block: (lines) => makeBlock(ctx, fonts, lines),
   });
   return { ...layout, width: Math.ceil(layout.width), height: Math.ceil(layout.height) };

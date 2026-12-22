@@ -1,7 +1,7 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
-    <img src="docs/logo/logo-light.svg" alt="AniSigMail" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark-animated.svg">
+    <img src="docs/logo/logo-light-animated.svg" alt="AniSigMail" width="420">
   </picture>
 </h1>
 
@@ -17,6 +17,7 @@ Make an email signature that moves. Add your details, choose how each line opens
 - **Seven ways for lines to open:** from left, from right, rise up, drop down, wipe, zoom and typing.
 - **Six picture animations:** ring draw, orbit, shine, ripple, coin flip and blinds.
 - **Six layouts,** with your own colors, lettering, photo and logo.
+- **Your own text.** Add pronouns, office hours, a slogan or a legal note, and choose which section it appears in.
 - **Real links.** Email, phone, website, social links and a button sit below the picture as clickable text.
 - **Private.** Your details and uploads stay on your device. Signatures contain no tracking.
 

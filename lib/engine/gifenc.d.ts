@@ -14,5 +14,5 @@ declare module "gifenc" {
     bytes(): Uint8Array<ArrayBuffer>;
   };
   export function quantize(rgba: Uint8Array | Uint8ClampedArray, maxColors: number): Palette;
-  export function applyPalette(rgba: Uint8Array | Uint8ClampedArray, palette: Palette): Uint8Array;
+  export function nearestColorIndex(palette: Palette, pixel: number[]): number;
 }

@@ -17,7 +17,7 @@ function Header({ settings }: { settings: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
     <header className="border-b border-line px-6 py-5">
-      <Image src="/logo.svg" alt="anisigmail" width={983} height={161} className="mb-5 h-7 w-auto" unoptimized loading="eager" />
+      <Image src="/logo-animated.svg" alt="anisigmail" width={983} height={161} className="mb-5 h-7 w-auto" unoptimized loading="eager" />
       <h1 className="text-2xl font-extrabold tracking-tight">Make a signature that moves</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <button type="button" className="button-text" onClick={settings}>

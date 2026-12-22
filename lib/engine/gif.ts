@@ -1,4 +1,4 @@
-import { applyPalette, GIFEncoder, quantize } from "gifenc";
+import { GIFEncoder, nearestColorIndex, quantize, type Palette } from "gifenc";
 import { ANIMATIONS, type AnimationState } from "./animations";
 import { drawFrame, type Pictures } from "./draw";
 import { drawSignature } from "./draw-signature";
@@ -120,6 +120,32 @@ function sharedPalette(frames: Frame[]) {
   return quantize(combined, MAX_COLORS);
 }
 
+type Colored = { pixels: Uint32Array; colors: Uint8Array };
+
+/**
+ * Finds the palette color of every pixel. Most pixels match the frame before, so only changed ones
+ * are looked up, and each color is looked up once for the whole GIF.
+ */
+function colorPicker(palette: Palette) {
+  const known = new Int16Array(65536).fill(-1);
+  return (pixels: Uint32Array, before: Colored | null): Uint8Array => {
+    const colors = new Uint8Array(pixels.length);
+    for (let i = 0; i < pixels.length; i++) {
+      const pixel = pixels[i];
+      if (before && pixel === before.pixels[i]) {
+        colors[i] = before.colors[i];
+        continue;
+      }
+      const key = ((pixel & 0xf8) << 8) | ((pixel & 0xfc00) >> 5) | ((pixel & 0xf80000) >> 19);
+      if (known[key] < 0) {
+        known[key] = nearestColorIndex(palette, [pixel & 255, (pixel >> 8) & 255, (pixel >> 16) & 255]);
+      }
+      colors[i] = known[key];
+    }
+    return colors;
+  };
+}
+
 export async function renderGif(signature: Signature, platform: Platform): Promise<RenderedGif> {
   const frames = await renderFrames(signature, platform);
   const [{ width, height }] = frames;
@@ -127,11 +153,14 @@ export async function renderGif(signature: Signature, platform: Platform): Promi
   const unchanged = palette.length;
   const encoder = GIFEncoder();
   const repeat = signature.design.loop ? LOOP_FOREVER : PLAY_ONCE;
-  let previous: Uint8Array | null = null;
-  for (const { pixels, delay } of frames) {
-    const colors = applyPalette(pixels, palette);
-    const before: Uint8Array | null = previous;
-    const index = before ? colors.map((color, i) => (color === before[i] ? unchanged : color)) : colors;
+  const pickColors = colorPicker(palette);
+  let previous: Colored | null = null;
+  for (const frame of frames) {
+    const { delay } = frame;
+    const pixels = new Uint32Array(frame.pixels.buffer, frame.pixels.byteOffset, width * height);
+    const before: Colored | null = previous;
+    const colors = pickColors(pixels, before);
+    const index = before ? colors.map((color, i) => (color === before.colors[i] ? unchanged : color)) : colors;
     encoder.writeFrame(index, width, height, {
       delay,
       dispose: KEEP_PREVIOUS,
@@ -139,7 +168,7 @@ export async function renderGif(signature: Signature, platform: Platform): Promi
         ? { transparent: true, transparentIndex: unchanged }
         : { palette: [...palette, [0, 0, 0]], repeat }),
     });
-    previous = colors;
+    previous = { pixels, colors };
   }
   encoder.finish();
   return { bytes: encoder.bytes(), width: width / SCALE, height: height / SCALE };

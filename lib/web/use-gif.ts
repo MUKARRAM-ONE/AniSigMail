@@ -55,8 +55,8 @@ async function makeGif(signature: Signature): Promise<Gif> {
 }
 
 /** Only what the GIF shows, so unrelated edits do not redraw it. */
-function pictureKey({ identity, images, design }: Signature): string {
-  if (design.motion === "signature") return JSON.stringify([identity, images, design]);
+function pictureKey({ identity, extras, images, design }: Signature): string {
+  if (design.motion === "signature") return JSON.stringify([identity, extras, images, design]);
   const { animation, shape, accent, background, speed, loop } = design;
   return JSON.stringify([identity.name, images, animation, shape, accent, background, speed, loop]);
 }

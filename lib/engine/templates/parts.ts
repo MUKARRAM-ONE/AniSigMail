@@ -1,5 +1,6 @@
 import { ensureContrast, mix, readableOn } from "../color";
 import { normalizeWebUrl } from "../links";
+import { extrasIn } from "../extras";
 import type { Signature } from "../schema";
 
 const FONT_STACKS = {
@@ -21,6 +22,10 @@ export type Parts = {
   colors: Colors;
   name: string;
   role: string;
+  /** Extra text shown under the job title. */
+  underRole: string[];
+  /** Extra text shown after everything else. */
+  ending: string[];
   contacts: string[];
   /** Website and social links, each shown as a short name with its address on hover. */
   socials: string;
@@ -96,7 +101,10 @@ export function buildParts(signature: Signature, colors: Colors, gifSrc: string)
       email && link(`mailto:${email}`, email, colors.accent),
       phone && link(phoneHref(phone), phone, colors.text),
       address && escapeHtml(address),
+      ...extrasIn(signature, "contact").map(escapeHtml),
     ].filter((contact): contact is string => Boolean(contact)),
+    underRole: extrasIn(signature, "role").map(escapeHtml),
+    ending: extrasIn(signature, "end").map(escapeHtml),
     socials: names.join(SEPARATOR),
     quickLinks: [...reach, ...names].join(SEPARATOR),
     button: buttonCell ? table(`<tr>${buttonCell}</tr>`) : "",

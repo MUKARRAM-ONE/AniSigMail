@@ -2,6 +2,7 @@ import { z } from "zod";
 import { ANIMATION_IDS } from "./animations";
 import { ENTRANCE_IDS, MOTION_IDS } from "./entrance";
 import type { FieldError } from "./errors";
+import { MAX_EXTRAS, PLACE_IDS } from "./extras";
 import { normalizeWebUrl, resolveImageLink } from "./links";
 import { SHAPE_IDS } from "./outline";
 import { TEMPLATE_IDS } from "./templates";
@@ -95,6 +96,8 @@ const signatureSchema = z.strictObject({
   identity,
   cta: z.strictObject({ label: line(40), url: webUrl }).optional(),
   socials: z.array(z.strictObject({ network: line(30), url: webUrl })).max(MAX_SOCIALS).default([]),
+  /** Free text, such as pronouns or office hours, and the section it belongs to. */
+  extras: z.array(z.strictObject({ text: line(160), place: z.enum(PLACE_IDS) })).max(MAX_EXTRAS).default([]),
   images: z.strictObject({ photo: optional(image), logo: optional(image) }).default({}),
   design: design.prefault({}),
   hostedGifUrl: optional(imageLink),

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import example from "@/examples/signature.json";
 import type { FieldError } from "../engine/errors";
+import { PLACE_IDS } from "../engine/extras";
 import { parseSignature, type Signature } from "../engine/schema";
 
 const text = z.string().default("");
@@ -18,6 +19,7 @@ const draftSchema = z.object({
   }),
   cta: z.object({ label: text, url: text }),
   socials: z.array(z.object({ network: text, url: text })),
+  extras: z.array(z.object({ text, place: z.enum(PLACE_IDS) })).default([]),
   images: z.object({ photo: text, logo: text }),
   design: z.record(z.string(), z.union([z.string(), z.boolean()])),
 });
@@ -25,18 +27,19 @@ const draftSchema = z.object({
 export type Draft = Omit<z.infer<typeof draftSchema>, "design"> & { design: Signature["design"] };
 export type IdentityField = keyof Draft["identity"];
 
-function toInput({ identity, cta, socials, images, design }: Draft): unknown {
+function toInput({ identity, cta, socials, extras, images, design }: Draft): unknown {
   return {
     version: 1,
     identity,
     cta: cta.label.trim() || cta.url.trim() ? cta : undefined,
     socials: socials.filter(({ network, url }) => network.trim() || url.trim()),
+    extras: extras.filter((extra) => extra.text.trim()),
     images,
     design,
   };
 }
 
-export function fromSignature({ identity, cta, socials, images, design }: Signature): Draft {
+export function fromSignature({ identity, cta, socials, extras, images, design }: Signature): Draft {
   return {
     identity: {
       name: identity.name,
@@ -49,6 +52,7 @@ export function fromSignature({ identity, cta, socials, images, design }: Signat
     },
     cta: { label: cta?.label ?? "", url: cta?.url ?? "" },
     socials,
+    extras,
     images: { photo: images.photo ?? "", logo: images.logo ?? "" },
     design,
   };

@@ -1215,6 +1215,11 @@ function drawFrame(ctx, size, signature, pictures, fontFamily, state) {
     drawBadge(scene, pictures.logo);
 }
 
+// lib/engine/extras.ts
+var PLACE_IDS = ["role", "contact", "end"];
+var MAX_EXTRAS = 6;
+var extrasIn = ({ extras }, place) => extras.filter((extra) => extra.place === place).map(({ text }) => text);
+
 // lib/engine/links.ts
 var HAS_SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 var UNSAFE_CHARACTERS = /[\s\u0000-\u001f\u007f<>"\\]/;
@@ -1311,8 +1316,11 @@ function buildParts(signature, colors, gifSrc) {
     contacts: [
       email && link(`mailto:${email}`, email, colors.accent),
       phone && link(phoneHref(phone), phone, colors.text),
-      address && escapeHtml(address)
+      address && escapeHtml(address),
+      ...extrasIn(signature, "contact").map(escapeHtml)
     ].filter((contact) => Boolean(contact)),
+    underRole: extrasIn(signature, "role").map(escapeHtml),
+    ending: extrasIn(signature, "end").map(escapeHtml),
     socials: names.join(SEPARATOR),
     quickLinks: [...reach, ...names].join(SEPARATOR),
     button: buttonCell ? table(`<tr>${buttonCell}</tr>`) : "",
@@ -1377,7 +1385,7 @@ function makeBlock(ctx, fonts, lines) {
 }
 var headingLines = ({ name, role, colors }) => [
   { text: name, size: 18, color: colors.text, bold: true },
-  ...role ? [{ text: role, size: 13, color: colors.muted }] : []
+  ...role.map((text) => ({ text, size: 13, color: colors.muted }))
 ];
 var contactLines = ({ contacts, colors }) => contacts.map((text, i) => ({ text, size: 13, color: colors.text, top: i === 0 ? 6 : 0 }));
 function beside(content, bar) {
@@ -1433,7 +1441,7 @@ function banner(content) {
   const { colors, name, role } = content;
   const title = content.block([
     { text: name, size: 20, color: colors.onFill, bold: true },
-    ...role ? [{ text: role, size: 13, color: colors.onFill }] : []
+    ...role.map((text) => ({ text, size: 13, color: colors.onFill }))
   ]);
   const text = content.block(contactLines(content));
   const bandHeight = title.height + PAD * 2;
@@ -1455,7 +1463,7 @@ function compact(content) {
   const { colors, name, role, contacts } = content;
   const text = content.block([
     { text: name, size: 15, color: colors.text, bold: true },
-    ...role ? [{ text: role, size: 12, color: colors.muted }] : [],
+    ...role.map((text) => ({ text, size: 12, color: colors.muted })),
     ...contacts.length > 0 ? [{ text: contacts.join(" · "), size: 12, color: colors.text, top: 2 }] : []
   ]);
   const height = Math.max(SMALL_IMAGE, text.height);
@@ -1482,8 +1490,8 @@ function layoutSignature(ctx, signature, fonts) {
   const layout = LAYOUTS[signature.design.template]({
     colors: readableColors(signature).colors,
     name,
-    role: [title, company].filter(Boolean).join(", "),
-    contacts: [email, phone, address].filter((value) => value !== undefined),
+    role: [[title, company].filter(Boolean).join(", "), ...extrasIn(signature, "role")].filter(Boolean),
+    contacts: [email, phone, address, ...extrasIn(signature, "contact")].filter((value) => value !== undefined),
     block: (lines) => makeBlock(ctx, fonts, lines)
   });
   return { ...layout, width: Math.ceil(layout.width), height: Math.ceil(layout.height) };
@@ -1677,6 +1685,25 @@ function sharedPalette(frames) {
   samples.forEach((frame, i) => combined.set(frame.pixels, i * length));
   return import_gifenc.quantize(combined, MAX_COLORS);
 }
+function colorPicker(palette) {
+  const known = new Int16Array(65536).fill(-1);
+  return (pixels, before) => {
+    const colors = new Uint8Array(pixels.length);
+    for (let i = 0;i < pixels.length; i++) {
+      const pixel = pixels[i];
+      if (before && pixel === before.pixels[i]) {
+        colors[i] = before.colors[i];
+        continue;
+      }
+      const key = (pixel & 248) << 8 | (pixel & 64512) >> 5 | (pixel & 16252928) >> 19;
+      if (known[key] < 0) {
+        known[key] = import_gifenc.nearestColorIndex(palette, [pixel & 255, pixel >> 8 & 255, pixel >> 16 & 255]);
+      }
+      colors[i] = known[key];
+    }
+    return colors;
+  };
+}
 async function renderGif(signature, platform) {
   const frames = await renderFrames(signature, platform);
   const [{ width, height }] = frames;
@@ -1684,17 +1711,20 @@ async function renderGif(signature, platform) {
   const unchanged = palette.length;
   const encoder = import_gifenc.GIFEncoder();
   const repeat = signature.design.loop ? LOOP_FOREVER : PLAY_ONCE;
+  const pickColors = colorPicker(palette);
   let previous = null;
-  for (const { pixels, delay } of frames) {
-    const colors = import_gifenc.applyPalette(pixels, palette);
+  for (const frame of frames) {
+    const { delay } = frame;
+    const pixels = new Uint32Array(frame.pixels.buffer, frame.pixels.byteOffset, width * height);
     const before = previous;
-    const index = before ? colors.map((color, i) => color === before[i] ? unchanged : color) : colors;
+    const colors = pickColors(pixels, before);
+    const index = before ? colors.map((color, i) => color === before.colors[i] ? unchanged : color) : colors;
     encoder.writeFrame(index, width, height, {
       delay,
       dispose: KEEP_PREVIOUS,
       ...before ? { transparent: true, transparentIndex: unchanged } : { palette: [...palette, [0, 0, 0]], repeat }
     });
-    previous = colors;
+    previous = { pixels, colors };
   }
   encoder.finish();
   return { bytes: encoder.bytes(), width: width / SCALE, height: height / SCALE };
@@ -1707,12 +1737,15 @@ var SMALL_IMAGE2 = 60;
 var LARGE_IMAGE2 = 112;
 var page = ({ colors }, rows) => table(rows, ` bgcolor="${colors.background}" style="border-collapse:collapse;"`);
 function heading(parts, align = "left") {
-  const { line, name, role, colors } = parts;
-  return line(name, { size: 18, color: colors.text, bold: true, align }) + (role ? line(role, { align }) : "");
+  const { line, name, role, underRole, colors } = parts;
+  const under = [role, ...underRole].filter(Boolean).map((text) => line(text, { align }));
+  return line(name, { size: 18, color: colors.text, bold: true, align }) + under.join("");
 }
-function actions({ line, socials, button }, align = "left") {
+var ending = ({ line, ending: texts }, align = "left") => texts.map((text, i) => line(text, { size: 12, top: i === 0 ? 8 : 0, align })).join("");
+function actions(parts, align = "left") {
+  const { line, socials, button } = parts;
   const centered = align === "center" ? button.replace("<table", '<table align="center"') : button;
-  return (socials ? line(socials, { top: 6, align }) : "") + (button ? line(centered, { top: 10, align }) : "");
+  return (socials ? line(socials, { top: 6, align }) : "") + (button ? line(centered, { top: 10, align }) : "") + ending(parts, align);
 }
 function contacts({ line, contacts: items }, align = "left") {
   return items.map((item, i) => line(item, { top: i === 0 ? 6 : 0, align })).join("");
@@ -1737,8 +1770,9 @@ function stacked2(parts) {
   return page(parts, `<tr>${cell(image, "padding:12px 12px 8px;", ' align="center"')}</tr><tr>${cell(text, "padding:0 12px 12px;", ' align="center"')}</tr>`);
 }
 function banner2(parts) {
-  const { line, name, role, colors } = parts;
-  const title = table(line(name, { size: 20, color: colors.onFill, bold: true }) + (role ? line(role, { color: colors.onFill }) : ""));
+  const { line, name, role, underRole, colors } = parts;
+  const under = [role, ...underRole].filter(Boolean).map((text) => line(text, { color: colors.onFill }));
+  const title = table(line(name, { size: 20, color: colors.onFill, bold: true }) + under.join(""));
   const image = cell(parts.image(IMAGE2), "padding:12px 16px 12px 14px;");
   const text = cell(table(contacts(parts) + actions(parts)), "padding:8px 14px 12px 0;");
   return page(parts, `<tr>${cell(title, "padding:12px 14px;", ` colspan="2" bgcolor="${colors.fill}"`)}</tr><tr>${image}${text}</tr>`);
@@ -1746,7 +1780,7 @@ function banner2(parts) {
 function compact2(parts) {
   const { line, name, role, colors, socials, button } = parts;
   const title = `<b style="color:${colors.text};">${name}</b>${role ? `, ${role}` : ""}`;
-  const text = table(line(title, { size: 14 }) + (parts.contacts.length > 0 ? line(parts.contacts.join(" &middot; "), { size: 12, top: 2 }) : "") + (socials ? line(socials, { size: 12, top: 2 }) : "") + (button ? line(button, { top: 8 }) : ""));
+  const text = table(line(title, { size: 14 }) + parts.underRole.map((text) => line(text, { size: 12 })).join("") + (parts.contacts.length > 0 ? line(parts.contacts.join(" &middot; "), { size: 12, top: 2 }) : "") + (socials ? line(socials, { size: 12, top: 2 }) : "") + (button ? line(button, { top: 8 }) : "") + ending(parts));
   return page(parts, `<tr>${cell(parts.image(SMALL_IMAGE2), "padding:8px 12px 8px 8px;")}${cell(text, "padding:8px 8px 8px 0;")}</tr>`);
 }
 var TEMPLATES = {
@@ -1762,15 +1796,16 @@ var TEMPLATES = {
 function buildWhole(signature, colors, gifSrc, size) {
   const { name, title, company, email, phone, address } = signature.identity;
   const { template, background } = signature.design;
-  const { line, quickLinks, button } = buildParts(signature, colors, gifSrc);
+  const parts = buildParts(signature, colors, gifSrc);
+  const { line, quickLinks, button } = parts;
   const centered = template === "stacked";
   const align = centered ? "center" : "left";
   const alignment = centered ? ' align="center"' : "";
-  const alt = [name, title, company, email, phone, address].filter(Boolean).join(", ");
+  const alt = [name, title, company, ...extrasIn(signature, "role"), email, phone, address, ...extrasIn(signature, "contact")].filter(Boolean).join(", ");
   const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
   const style = `display:block;max-width:100%;height:auto;${centered ? "margin:0 auto;" : ""}`;
   const image = `<img src="${escapeHtml(gifSrc)}"${dimensions} alt="${escapeHtml(alt)}" border="0" style="${style}">`;
-  const links = table((quickLinks ? line(quickLinks, { align }) : "") + (button ? line(button.replace("<table", `<table${alignment}`), { top: 8, align }) : ""), alignment);
+  const links = table((quickLinks ? line(quickLinks, { align }) : "") + (button ? line(button.replace("<table", `<table${alignment}`), { top: 8, align }) : "") + ending(parts, align), alignment);
   return table(`<tr>${cell(image, "padding:0;", alignment)}</tr><tr>${cell(links, "padding:0 12px 12px;", alignment)}</tr>`, ` bgcolor="${background}" style="border-collapse:collapse;"`);
 }
 
@@ -7037,6 +7072,7 @@ var signatureSchema = strictObject({
   identity,
   cta: strictObject({ label: line2(40), url: webUrl }).optional(),
   socials: array(strictObject({ network: line2(30), url: webUrl })).max(MAX_SOCIALS).default([]),
+  extras: array(strictObject({ text: line2(160), place: _enum(PLACE_IDS) })).max(MAX_EXTRAS).default([]),
   images: strictObject({ photo: optional2(image), logo: optional2(image) }).default({}),
   design: design.prefault({}),
   hostedGifUrl: optional2(imageLink)
@@ -7088,6 +7124,7 @@ var OPTIONS = {
   },
   cta: { label: "button text", url: "web address" },
   socials: [{ network: "name shown, such as LinkedIn", url: "web address" }],
+  extras: [{ text: "any short text, such as office hours", place: PLACE_IDS }],
   images: { photo: "PNG, JPEG, GIF or WebP file, or public link", logo: "the same" },
   design: {
     template: TEMPLATE_IDS,
@@ -7108,7 +7145,7 @@ var FAKE_NAME = /^(your|first|full|sample|test)\b.*\bname\b|^(john|jane) (doe|sm
 var FAKE_PHONE = /555\D*(010\D*)?01\d\d$|1234567|(\d)\1{6}/;
 var IDENTITY_FIELDS = ["name", "title", "company", "email", "phone", "website", "address"];
 function details2(signature) {
-  const { identity, cta, socials } = signature;
+  const { identity, cta, socials, extras } = signature;
   return [
     ...IDENTITY_FIELDS.map((field) => [`identity.${field}`, identity[field] ?? ""]),
     ["cta.label", cta?.label ?? ""],
@@ -7116,7 +7153,8 @@ function details2(signature) {
     ...socials.flatMap(({ network, url }, i) => [
       [`socials.${i}.network`, network],
       [`socials.${i}.url`, url]
-    ])
+    ]),
+    ...extras.map(({ text }, i) => [`extras.${i}.text`, text])
   ];
 }
 function describeDetails(signature) {
@@ -7125,7 +7163,7 @@ function describeDetails(signature) {
   const missing = all.filter(([field, value]) => !value && !field.startsWith("cta.")).map(([field]) => field);
   return {
     used: Object.fromEntries(all.filter(([, value]) => value)),
-    leftOut: [...missing, ...signature.cta ? [] : ["cta"], ...signature.socials.length > 0 ? [] : ["socials"]]
+    leftOut: [...missing, ...signature.cta ? [] : ["cta"], ...signature.socials.length > 0 ? [] : ["socials"], ...signature.extras.length > 0 ? [] : ["extras"]]
   };
 }
 function looksFake(field, value) {

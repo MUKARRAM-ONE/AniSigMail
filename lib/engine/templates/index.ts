@@ -12,14 +12,19 @@ const page = ({ colors }: Parts, rows: string) =>
   table(rows, ` bgcolor="${colors.background}" style="border-collapse:collapse;"`);
 
 function heading(parts: Parts, align: Align = "left"): string {
-  const { line, name, role, colors } = parts;
-  return line(name, { size: 18, color: colors.text, bold: true, align }) + (role ? line(role, { align }) : "");
+  const { line, name, role, underRole, colors } = parts;
+  const under = [role, ...underRole].filter(Boolean).map((text) => line(text, { align }));
+  return line(name, { size: 18, color: colors.text, bold: true, align }) + under.join("");
 }
 
+export const ending = ({ line, ending: texts }: Parts, align: Align = "left") =>
+  texts.map((text, i) => line(text, { size: 12, top: i === 0 ? 8 : 0, align })).join("");
+
 /** A button sits in its own table, which needs its own alignment to center in Outlook. */
-function actions({ line, socials, button }: Parts, align: Align = "left"): string {
+function actions(parts: Parts, align: Align = "left"): string {
+  const { line, socials, button } = parts;
   const centered = align === "center" ? button.replace("<table", '<table align="center"') : button;
-  return (socials ? line(socials, { top: 6, align }) : "") + (button ? line(centered, { top: 10, align }) : "");
+  return (socials ? line(socials, { top: 6, align }) : "") + (button ? line(centered, { top: 10, align }) : "") + ending(parts, align);
 }
 
 function contacts({ line, contacts: items }: Parts, align: Align = "left"): string {
@@ -54,10 +59,9 @@ function stacked(parts: Parts): string {
 }
 
 function banner(parts: Parts): string {
-  const { line, name, role, colors } = parts;
-  const title = table(
-    line(name, { size: 20, color: colors.onFill, bold: true }) + (role ? line(role, { color: colors.onFill }) : ""),
-  );
+  const { line, name, role, underRole, colors } = parts;
+  const under = [role, ...underRole].filter(Boolean).map((text) => line(text, { color: colors.onFill }));
+  const title = table(line(name, { size: 20, color: colors.onFill, bold: true }) + under.join(""));
   const image = cell(parts.image(IMAGE), "padding:12px 16px 12px 14px;");
   const text = cell(table(contacts(parts) + actions(parts)), "padding:8px 14px 12px 0;");
   return page(
@@ -71,9 +75,11 @@ function compact(parts: Parts): string {
   const title = `<b style="color:${colors.text};">${name}</b>${role ? `, ${role}` : ""}`;
   const text = table(
     line(title, { size: 14 }) +
+      parts.underRole.map((text) => line(text, { size: 12 })).join("") +
       (parts.contacts.length > 0 ? line(parts.contacts.join(" &middot; "), { size: 12, top: 2 }) : "") +
       (socials ? line(socials, { size: 12, top: 2 }) : "") +
-      (button ? line(button, { top: 8 }) : ""),
+      (button ? line(button, { top: 8 }) : "") +
+      ending(parts),
   );
   return page(
     parts,

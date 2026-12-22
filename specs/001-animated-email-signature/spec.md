@@ -100,6 +100,7 @@ A person chooses their email client and gets the right export format with short 
 - **FR-005**: System MUST offer at least 6 distinct animation styles, plus a "no animation" option.
 - **FR-006**: Users MUST be able to set accent color, text color, font choice, animation speed, and whether the animation loops or plays once.
 - **FR-006a**: By default the whole signature MUST animate: each line closes, then opens in turn, then the picture animation plays. Users MUST be able to choose "picture only" instead, and pick from at least 5 ways for lines to open.
+- **FR-006b**: Users MUST be able to add optional text of their own and choose its section: under the job title, with the contact details, or at the bottom.
 - **FR-007**: System MUST show a live animated preview that uses the same output as the export.
 - **FR-008**: System MUST keep the user's work on their device between visits and let them reset it.
 

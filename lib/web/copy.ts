@@ -1,11 +1,17 @@
+import { extrasIn } from "../engine/extras";
 import type { Signature } from "../engine/schema";
 
 /** Used by apps that only accept plain text. */
-export function plainText({ identity, cta, socials }: Signature): string {
+export function plainText(signature: Signature): string {
+  const { identity, cta, socials } = signature;
   const { name, title, company, email, phone, website, address } = identity;
   const role = [title, company].filter(Boolean).join(", ");
   const links = socials.map((social) => `${social.network}: ${social.url}`);
-  return [name, role, email, phone, website, address, ...links, cta && `${cta.label}: ${cta.url}`].filter(Boolean).join("\n");
+  const contacts = [email, phone, website, address, ...extrasIn(signature, "contact")];
+  const button = cta && `${cta.label}: ${cta.url}`;
+  return [name, role, ...extrasIn(signature, "role"), ...contacts, ...links, button, ...extrasIn(signature, "end")]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** The older copy method, for browsers that block the clipboard API. */

@@ -157,6 +157,23 @@ test("a picture link shows the picture, or says that it does not open", async ({
   await expect(page.getByRole("img", { name: "Your photo" })).toBeVisible();
 });
 
+test("optional text goes in the section the person chooses", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Add text" }).click();
+  const before = await preview(page).locator("img").getAttribute("src");
+  await page.getByLabel("Your text").fill("Office hours 9 to 5");
+  await expect.poll(() => preview(page).locator("img").getAttribute("src")).not.toBe(before);
+  await expect(pictured(page, "0199, Office hours 9 to 5")).toBeVisible();
+  await page.getByLabel("Where it goes").selectOption("Under job title");
+  await expect(pictured(page, "Studio, Office hours 9 to 5, maya")).toBeVisible();
+  await page.getByLabel("Where it goes").selectOption("At the bottom");
+  await expect(preview(page).getByText("Office hours 9 to 5")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Your text")).toHaveValue("Office hours 9 to 5");
+  await page.getByRole("button", { name: "Remove text 1" }).click();
+  await expect(preview(page).getByText("Office hours 9 to 5")).toHaveCount(0);
+});
+
 test("saved settings can be opened again", async ({ page }) => {
   await open(page);
   await page.getByLabel("Full name").fill("Saved Person");
