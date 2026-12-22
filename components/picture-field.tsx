@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useId, useState } from "react";
 import { resolveImageLink } from "@/lib/engine/links";
 import { ACCEPTED_IMAGES, readPicture } from "@/lib/web/files";
+import { EnhancePicture } from "./enhance-picture";
 import { TextField } from "./fields";
 
 const THUMBNAIL = 96;
@@ -79,6 +80,7 @@ export function PictureField({ label, value, error, onChange }: Props) {
           Remove {label}
         </button>
       )}
+      {src && !error && <EnhancePicture label={label} value={value} onChange={onChange} />}
       {!uploaded && (
         <TextField label={`Or paste a ${label} link`} type="url" placeholder="Google Drive or web link" value={value} error={error} onChange={onChange} />
       )}

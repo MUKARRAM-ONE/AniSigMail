@@ -11,15 +11,45 @@ Make an email signature that moves. Add your details, choose how each line opens
 
 [Watch the video](docs/media/overview.webm)
 
-## What it does
+## Features
 
-- **The whole signature animates.** Lines close and open one after another, then the picture plays its own animation. You can also animate only the picture.
+**Animation**
+
+- **Whole signature or picture only.** In a whole signature, lines close and open one after another, then the picture plays its own animation.
 - **Seven ways for lines to open:** from left, from right, rise up, drop down, wipe, zoom and typing.
 - **Six picture animations:** ring draw, orbit, shine, ripple, coin flip and blinds.
-- **Six layouts,** with your own colors, lettering, photo and logo.
-- **Your own text.** Add pronouns, office hours, a slogan or a legal note, and choose which section it appears in.
-- **Real links.** Email, phone, website, social links and a button sit below the picture as clickable text.
-- **Private.** Your details and uploads stay on your device. Signatures contain no tracking.
+- **Three speeds,** and a choice to play once or keep repeating.
+
+**Design**
+
+- **Six layouts:** card, divider, mirror, stacked, banner and compact.
+- **Your colors** for accent, text and background. Hard-to-read combinations are corrected.
+- **Three lettering styles:** clean, classic and typewriter.
+- **Photo and logo together,** in a circle or a rounded square. Without a photo, your initials are used.
+
+**Pictures**
+
+- **Make it HD.** One click cleans up a small, blurry or noisy photo or logo with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), on your own device. You can go back to the original.
+- **Upload, drop in or paste a link,** including public Google Drive links.
+
+**Your details**
+
+- **Only a name and one way to reach you are required.** Title, company, address, links, button and extra text are all optional.
+- **Your own text.** Add up to six lines, such as pronouns, office hours, a slogan or a legal note, and choose where each one goes.
+- **Real links.** Email, phone, website and up to eight other links stay clickable. The website shows as a short 🌐 link, with its address on hover.
+- **A button you can turn on or off,** such as "Book a call".
+
+**Using it**
+
+- **Live preview** in a sample email.
+- **Copy and paste** into your email app, with steps for each one, or download the GIF.
+- **Save your settings** to a file and open them later.
+- **An AI agent skill and a command line tool** that use the same engine as the website.
+- **Private.** Your details and pictures stay on your device. Signatures contain no tracking.
+
+![A noisy flower photo and a blurry logo, before and after Make it HD](docs/media/hd.png)
+
+Make it HD redraws fine detail, so check faces and small text afterwards. The first use downloads about 9 MB. The sample flower photo comes from [UpscalerJS](https://github.com/thekevinscott/UpscalerJS).
 
 ![The editor, with animation choices on the left and a live preview on the right](docs/media/editor.png)
 
@@ -62,6 +92,8 @@ npm install --prefix ~/.claude/skills/animated-signature
 
 Then ask: "Make me an animated email signature."
 
+The skill makes every layout and animation. Make it HD is only in the web app.
+
 ## Use it from the command line
 
 ```bash
@@ -93,4 +125,4 @@ The web app, the command line and the skill share one engine in `lib/engine`.
 
 ## License
 
-[MIT](LICENSE). The bundled IBM Plex fonts use the [SIL Open Font License](public/fonts/LICENSE.txt).
+[MIT](LICENSE). The bundled IBM Plex fonts use the [SIL Open Font License](public/fonts/LICENSE.txt). The Real-ESRGAN model uses the [BSD 3-Clause License](public/models/LICENSE.txt).

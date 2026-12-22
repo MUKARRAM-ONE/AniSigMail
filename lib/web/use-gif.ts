@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { RenderedGif } from "../engine/gif";
 import type { Signature } from "../engine/schema";
+import { toDataUrl } from "./files";
 import type { GifRequest, GifResponse } from "./gif.worker";
 
 const DEBOUNCE_MS = 200;
@@ -36,15 +37,6 @@ function requestGif(signature: Signature): Promise<RenderedGif> {
     active.addEventListener("message", onMessage);
     active.addEventListener("error", onError);
     active.postMessage({ id, signature } satisfies GifRequest);
-  });
-}
-
-function toDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("The animation could not be read."));
-    reader.readAsDataURL(blob);
   });
 }
 

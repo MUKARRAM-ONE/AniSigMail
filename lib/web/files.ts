@@ -1,7 +1,17 @@
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
-const MAX_SIDE = 384;
+/** Enough for the largest picture in a signature on a sharp screen. */
+export const MAX_SIDE = 384;
 const ACCEPTED = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 export const ACCEPTED_IMAGES = ACCEPTED.join(",");
+
+export function toDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("The picture could not be read."));
+    reader.readAsDataURL(blob);
+  });
+}
 
 /** Shrinks a picture on this device to the size a signature needs. */
 export async function readPicture(file: File): Promise<string> {

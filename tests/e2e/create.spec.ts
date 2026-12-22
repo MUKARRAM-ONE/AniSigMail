@@ -142,6 +142,46 @@ test("chosen pictures are shown in the form, can be dropped in, and can be remov
   await expect(page.getByRole("img", { name: "Your logo" })).toBeVisible();
 });
 
+test("a small, blurry picture can be made HD and put back", async ({ page }) => {
+  test.setTimeout(60_000);
+  const problems = await open(page);
+  // A soft blue disc on a transparent background, 48 pixels wide.
+  const small = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 48, height: 48 });
+    const ctx = canvas.getContext("2d")!;
+    ctx.filter = "blur(1.5px)";
+    ctx.fillStyle = "#1a2360";
+    ctx.arc(24, 24, 16, 0, 7);
+    ctx.fill();
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.getByLabel("Upload logo").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from(small, "base64") });
+  const logo = page.getByRole("img", { name: "Your logo" });
+  const measure = () =>
+    logo.evaluate(async (image: HTMLImageElement) => {
+      await image.decode();
+      const { naturalWidth: width } = image;
+      const canvas = Object.assign(document.createElement("canvas"), { width, height: width });
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      const row = [...ctx.getImageData(0, width / 2, width, 1).data];
+      const alpha = row.filter((_, i) => i % 4 === 3);
+      return { width, center: row.slice(width * 2, width * 2 + 4), corner: alpha[0], soft: alpha.filter((a) => a > 25 && a < 230).length / width };
+    });
+  const before = await measure();
+  await page.getByRole("button", { name: "Make logo HD" }).click();
+  await expect(page.getByText("Your logo is now HD.")).toBeVisible({ timeout: 45_000 });
+  const after = await measure();
+  expect(before.width).toBe(48);
+  expect(after.width).toBe(192);
+  expect(after.soft).toBeLessThan(before.soft * 0.7);
+  expect(after.corner).toBeLessThan(5);
+  [26, 35, 96, 255].forEach((value, i) => expect(Math.abs(after.center[i] - value)).toBeLessThan(12));
+  await page.getByRole("button", { name: "Use the original logo" }).click();
+  await expect.poll(async () => (await measure()).width).toBe(48);
+  expect(problems).toEqual([]);
+});
+
 test("a picture link shows the picture, or says that it does not open", async ({ page, context }) => {
   await context.route("https://pictures.test/**", (route) =>
     route.request().url().endsWith("/me.png")
