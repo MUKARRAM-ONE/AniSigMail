@@ -8,6 +8,8 @@ import { renderGif } from "../lib/engine/gif";
 import { buildSignatureHtml } from "../lib/engine/html";
 import { resolveImageLink } from "../lib/engine/links";
 import { parseSignature, type Signature } from "../lib/engine/schema";
+import { copyPage } from "./copy-page";
+import { describeDetails, OPTIONS, placeholderWarnings } from "./details";
 import { fetchImage, nodePlatform } from "../lib/platform/node";
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -20,13 +22,14 @@ const IMAGE_TYPES: Record<string, string> = {
 type Output = { path: string; content: string | Uint8Array };
 
 const BYTE_ORDER_MARK = /^\uFEFF/;
-const USAGE = "Usage: bun scripts/generate.ts <signature.json> [--out <folder>] [--client gmail|outlook|apple-mail]";
+const USAGE = "Usage: generate <signature.json> [--out <folder>] [--client gmail|outlook|apple-mail], or generate --options";
 
 function readArguments() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: "string", default: "signature-output" }, client: { type: "string" } },
+    options: { out: { type: "string", default: "signature-output" }, client: { type: "string" }, options: { type: "boolean" } },
   });
+  if (values.options) return null;
   if (positionals.length !== 1) throw new InputError(USAGE);
   if (values.client !== undefined && !isClientId(values.client)) {
     throw new InputError(`Unknown client "${values.client}". Choose ${CLIENT_IDS.join(", ")}.`);
@@ -102,7 +105,9 @@ async function writeAll(outputs: Output[]): Promise<void> {
 }
 
 async function generate() {
-  const { file, out, client } = readArguments();
+  const request = readArguments();
+  if (!request) return { data: OPTIONS, warnings: [] };
+  const { file, out, client } = request;
   const source = await embedImages(await readJson(file), dirname(file));
   const parsed = parseSignature(source);
   if (!parsed.success) throw new InputError("Some details need fixing.", parsed.fields);
@@ -110,8 +115,11 @@ async function generate() {
   const signature = parsed.data;
   const [gif, hostedWarnings] = await Promise.all([renderGif(signature, nodePlatform()), checkHostedGif(signature)]);
   const { html, warnings } = buildSignatureHtml(signature, { gifSrc: "signature.gif", gifSize: gif });
+  const gifData = `data:image/gif;base64,${Buffer.from(gif.bytes).toString("base64")}`;
+  const { html: embedded } = buildSignatureHtml(signature, { gifSrc: gifData, gifSize: gif });
   const outputs: Output[] = [
     { path: join(out, "signature.html"), content: `<!doctype html><meta charset="utf-8"><title>Signature</title>\n${html}\n` },
+    { path: join(out, "copy.html"), content: copyPage(embedded) },
     { path: join(out, "signature.gif"), content: gif.bytes },
     { path: join(out, "signature.json"), content: `${JSON.stringify(signature, null, 2)}\n` },
   ].filter(({ path }) => !samePath(path, file));
@@ -119,8 +127,14 @@ async function generate() {
   await mkdir(out, { recursive: true });
   await writeAll(outputs);
   return {
-    data: { files: outputs.map(({ path }) => path), gifBytes: gif.bytes.length, htmlChars: html.length },
+    data: {
+      files: outputs.map(({ path }) => path),
+      gifBytes: gif.bytes.length,
+      htmlChars: html.length,
+      ...describeDetails(signature),
+    },
     warnings: [
+      ...placeholderWarnings(signature),
       ...warnings,
       ...hostedWarnings,
       ...(client ? checkClient(client, html, signature.hostedGifUrl !== undefined) : []),

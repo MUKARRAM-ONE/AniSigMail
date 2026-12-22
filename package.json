@@ -2,6 +2,7 @@
   "name": "email-signature",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,6 +10,7 @@
     "lint": "eslint",
     "test": "bun test tests/unit tests/integration",
     "typecheck": "tsc --noEmit",
+    "skill:build": "bun scripts/build-skill.ts",
     "generate": "bun scripts/generate.ts",
     "test:e2e": "playwright test"
   },

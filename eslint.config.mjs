@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built from scripts/generate.ts by `bun run skill:build`.
+    "skills/animated-signature/scripts/**",
   ]),
 ]);
 

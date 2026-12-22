@@ -24,9 +24,10 @@ describe("generate command", () => {
     const { code, out, result } = await run("good", JSON.stringify(input()), ["--client", "gmail"]);
     expect(code).toBe(0);
     expect(result.success).toBe(true);
-    expect(result.data.files).toHaveLength(3);
+    expect(result.data.files).toHaveLength(4);
     expect(readFileSync(join(out, "signature.gif")).toString("latin1", 0, 6)).toBe("GIF89a");
     expect(readFileSync(join(out, "signature.html"), "utf8")).toContain("Maya Okafor");
+    expect(readFileSync(join(out, "copy.html"), "utf8")).toContain("data:image/gif;base64,");
     expect(result.warnings.join()).toContain("public link");
   });
   test("names the bad field and writes nothing", async () => {
@@ -54,7 +55,7 @@ describe("generate command", () => {
     const { code, result } = await run("same/signature", content, ["--out", folder]);
     expect(code).toBe(0);
     expect(readFileSync(file, "utf8")).toBe(content);
-    expect(result.data.files).toHaveLength(2);
+    expect(result.data.files).toHaveLength(3);
   });
   test("leaves nothing behind when a file cannot be written", async () => {
     mkdirSync(join(dir, "blocked", "signature.gif"), { recursive: true });

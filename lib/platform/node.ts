@@ -1,4 +1,5 @@
 import { createCanvas, GlobalFonts, loadImage, type Canvas } from "@napi-rs/canvas";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Context2D, LoadedImage, Platform } from "../engine/platform";
 import { FONT_STYLES, FONT_WEIGHTS, fontFamily, SIGNATURE_FONTS } from "./fonts";
@@ -58,12 +59,19 @@ export type NodePlatform = Omit<Platform, "createCanvas"> & {
   createCanvas(width: number, height: number): Omit<Canvas, "getContext"> & { getContext(type: "2d"): Context2D };
 };
 
+/** The packaged skill carries its own fonts; in this repository they come from the installed packages. */
+function fontFile(style: string, weight: number): string {
+  const packaged = fileURLToPath(new URL(`../fonts/plex-${style}-${weight}.woff2`, import.meta.url));
+  if (existsSync(packaged)) return packaged;
+  const installed = `@fontsource/ibm-plex-${style}/files/ibm-plex-${style}-latin-${weight}-normal.woff2`;
+  return fileURLToPath(import.meta.resolve(installed));
+}
+
 export function nodePlatform(): NodePlatform {
   for (const style of FONT_STYLES) {
     for (const weight of FONT_WEIGHTS) {
       if (GlobalFonts.has(fontFamily(style, weight))) continue;
-      const file = `@fontsource/ibm-plex-${style}/files/ibm-plex-${style}-latin-${weight}-normal.woff2`;
-      const registered = GlobalFonts.registerFromPath(fileURLToPath(import.meta.resolve(file)), fontFamily(style, weight));
+      const registered = GlobalFonts.registerFromPath(fontFile(style, weight), fontFamily(style, weight));
       if (!registered) throw new Error("A bundled font could not be loaded. Run bun install again.");
     }
   }

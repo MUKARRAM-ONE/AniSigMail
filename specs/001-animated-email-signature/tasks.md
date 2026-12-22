@@ -33,9 +33,9 @@
 - [x] T020 [US2] Test every template and animation pair in `tests/unit/matrix.test.ts`
 
 ## Phase 5: User Story 3 - Agent skill (P2)
-- [ ] T021 [US3] Write `skills/animated-signature/SKILL.md` and package the generator with it
+- [x] T021 [US3] Write `skills/animated-signature/SKILL.md` and package the generator with it
 - [x] T022 [US3] Import and export `signature.json` in the web creator
-- [ ] T023 [US3] Web versus agent comparison in `tests/integration/parity.test.ts`
+- [x] T023 [US3] Web versus agent comparison in `tests/integration/skill.test.ts`
 - [ ] T024 [US3] Try 10 varied agent requests and record results
 
 ## Phase 6: User Story 4 - Install help (P3)
@@ -43,7 +43,7 @@
 
 ## Phase 7: Polish
 - [ ] T026 [P] Accessibility, dark mode, right-to-left and long-text checks
-- [ ] T027 [P] Rewrite `README.md`
+- [x] T027 [P] Rewrite `README.md`
 - [ ] T028 Run `quickstart.md` in full
 
 ## Dependencies
