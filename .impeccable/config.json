@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "signature-output/signature.html"
+        ],
+        "createdAt": "2026-12-22T07:37:09.233Z",
+        "reason": "Claude decided: exported email HTML needs fonts already installed on recipients' devices; see FONT_STACKS in lib/engine/html.ts"
+      }
+    ]
+  }
+}

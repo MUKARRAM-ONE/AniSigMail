@@ -1,0 +1,134 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+const copyButton = (page: Page) => page.getByRole("button", { name: "Copy signature" });
+const preview = (page: Page) => page.frameLocator('iframe[title="Signature preview"]');
+
+/** In the whole-signature design a name is drawn in the moving picture and described by its text. */
+const pictured = (page: Page, text: string) => preview(page).locator(`img[alt*="${text}"]`);
+
+async function open(page: Page) {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  await page.goto("/");
+  await expect(copyButton(page)).toBeEnabled();
+  return problems;
+}
+
+test("edits appear in the preview and survive a reload", async ({ page }) => {
+  const problems = await open(page);
+  await page.getByLabel("Full name").fill("Ana Ruiz");
+  await page.getByText("Banner", { exact: true }).click();
+  await page.getByText("Coin flip", { exact: true }).click();
+  await expect(pictured(page, "Ana Ruiz")).toBeVisible();
+  await page.reload();
+  await expect(pictured(page, "Ana Ruiz")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Banner" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "Coin flip" })).toBeChecked();
+  expect(problems).toEqual([]);
+});
+
+test("choices work from the keyboard without moving the page", async ({ page }) => {
+  await open(page);
+  await page.getByRole("radio", { name: "Card" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Divider" })).toBeChecked();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("a copied signature pastes with its animation and links", async ({ page }) => {
+  await open(page);
+  await copyButton(page).click();
+  await expect(page.getByRole("status")).toContainText("Copied");
+  await page.evaluate(() => {
+    const box = Object.assign(document.createElement("div"), { id: "inbox", contentEditable: "true" });
+    document.body.replaceChildren(box);
+    box.focus();
+  });
+  await page.keyboard.press("ControlOrMeta+V");
+  const image = page.locator("#inbox img");
+  await expect(image).toHaveCount(1);
+  const pasted = await image.evaluate(async (node: HTMLImageElement) => {
+    const bytes = new Uint8Array(await (await fetch(node.src)).arrayBuffer());
+    const frames = bytes.filter((byte, i) => byte === 0x21 && bytes[i + 1] === 0xf9 && bytes[i + 2] === 4).length;
+    return { type: String.fromCharCode(...bytes.slice(0, 6)), frames, width: node.width };
+  });
+  expect(pasted.type).toBe("GIF89a");
+  expect(pasted.frames).toBeGreaterThan(30);
+  expect(pasted.width).toBeGreaterThan(250);
+  await expect(page.locator('#inbox a[href="mailto:maya@example.com"]')).toHaveText("Email");
+  const website = page.locator('#inbox a[href="https://example.com/"]');
+  await expect(website).toHaveText("🌐 Website");
+  await expect(website).toHaveAttribute("title", "example.com");
+  await expect(page.locator('#inbox a[href="https://example.com/book"]')).toHaveText("Book a call");
+});
+
+test("the website link shows its address on hover and opens the website", async ({ page, context }) => {
+  await context.route("https://example.com/", (route) => route.fulfill({ body: "Website opened" }));
+  await open(page);
+  const website = preview(page).getByRole("link", { name: "Website" });
+  await website.hover();
+  await expect(website).toHaveAttribute("title", "example.com");
+  const opening = context.waitForEvent("page");
+  await website.click();
+  await expect(await opening).toHaveURL("https://example.com/");
+});
+
+test("people choose what moves and how the lines open", async ({ page }) => {
+  await open(page);
+  const image = preview(page).locator("img");
+  const before = await image.getAttribute("src");
+  await page.getByText("Drop down", { exact: true }).click();
+  await expect.poll(() => image.getAttribute("src")).not.toBe(before);
+  await page.getByText("Picture only", { exact: true }).click();
+  await expect(preview(page).getByText("maya@example.com")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Drop down" })).toHaveCount(0);
+});
+
+test("problems are shown on the field and block copying", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Full name").fill("");
+  await expect(page.getByLabel("Full name")).toHaveAttribute("aria-invalid", "true");
+  await expect(copyButton(page)).toBeDisabled();
+  await expect(pictured(page, "Maya Okafor")).toBeVisible();
+});
+
+test("an uploaded photo changes the picture, and a bad file is explained", async ({ page }) => {
+  await open(page);
+  const image = preview(page).locator("img");
+  const before = await image.getAttribute("src");
+  await page.getByLabel("Upload photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  await expect(page.getByText("Remove photo")).toBeVisible();
+  await expect.poll(() => image.getAttribute("src")).not.toBe(before);
+  await page.getByLabel("Upload logo").setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(page.getByText("Choose a PNG, JPEG, GIF or WebP image.")).toBeVisible();
+});
+
+test("saved settings can be opened again", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Full name").fill("Saved Person");
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  const file = await (await waiting).path();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await expect(pictured(page, "Maya Okafor")).toBeVisible();
+  await page.getByLabel("Open settings").setInputFiles(file);
+  await expect(pictured(page, "Saved Person")).toBeVisible();
+});
+
+test("the desktop page scrolls only inside its two panels", async ({ page }) => {
+  await open(page);
+  const [content, view] = await page.evaluate(() => [document.documentElement.scrollHeight, window.innerHeight]);
+  expect(content).toBeLessThanOrEqual(view);
+});
+
+test("fits a phone screen without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await open(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
