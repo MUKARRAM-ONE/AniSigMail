@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-22T07:37:09.233Z",
         "reason": "Claude decided: exported email HTML needs fonts already installed on recipients' devices; see FONT_STACKS in lib/engine/html.ts"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "docs/email/launch-email.html"
+        ],
+        "createdAt": "2026-12-22T08:52:05.000Z",
+        "reason": "Claude decided: this is an email, and email apps do not reliably load custom fonts"
       }
     ]
   }
