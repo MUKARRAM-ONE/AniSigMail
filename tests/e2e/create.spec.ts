@@ -14,7 +14,7 @@ async function open(page: Page) {
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
-  await page.goto("/");
+  await page.goto("/create");
   await expect(copyButton(page)).toBeEnabled();
   return problems;
 }
@@ -188,7 +188,7 @@ test("a picture link shows the picture, or says that it does not open", async ({
       ? route.fulfill({ body: PNG, contentType: "image/png", headers: { "access-control-allow-origin": "*" } })
       : route.fulfill({ status: 404 }),
   );
-  await page.goto("/");
+  await page.goto("/create");
   await expect(copyButton(page)).toBeEnabled();
   const link = page.getByLabel("Or paste a photo link");
   await link.fill("https://pictures.test/missing.png");

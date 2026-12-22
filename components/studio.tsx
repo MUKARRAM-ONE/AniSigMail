@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
 import { CLEAR_PIXEL } from "@/lib/web/placeholder";
 import { buildSignatureHtml } from "@/lib/engine/html";
@@ -17,7 +18,9 @@ function Header({ settings }: { settings: () => void }) {
   const [confirming, setConfirming] = useState(false);
   return (
     <header className="border-b border-line px-6 py-5">
-      <Image src="/logo-animated.svg" alt="anisigmail" width={983} height={161} className="mb-5 h-7 w-auto" unoptimized loading="eager" />
+      <Link href="/" className="mb-5 block w-fit">
+        <Image src="/logo-animated.svg" alt="anisigmail" width={983} height={161} className="h-7 w-auto" unoptimized loading="eager" />
+      </Link>
       <h1 className="text-2xl font-extrabold tracking-tight">Make a signature that moves</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <button type="button" className="button-text" onClick={settings}>

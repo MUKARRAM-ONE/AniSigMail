@@ -11,6 +11,8 @@ Make an email signature that moves. Add your details, choose how each line opens
 
 [Watch the video](docs/media/overview.webm)
 
+![The home page: type your name and a real signature redraws with it](docs/media/home.png)
+
 ## Features
 
 **Animation**
@@ -72,7 +74,7 @@ bun install
 bun run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. The home page introduces AniSigMail, and the editor is at http://localhost:3000/create.
 
 ## AI agent skill
 
@@ -172,6 +174,7 @@ Some email apps show only the first frame of a GIF, so the first frame is always
 bun run test        # engine, generator and skill
 bun run build && bun run test:e2e   # browser tests, using installed Chrome
 bun run skill:build # repack the skill after changing the engine
+bun run site:build  # redraw the home page signatures after changing the engine
 ```
 
 The web app, the command line and the skill share one engine in `lib/engine`.

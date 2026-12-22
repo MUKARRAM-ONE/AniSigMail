@@ -1,0 +1,82 @@
+{
+  "hero": {
+    "width": 346,
+    "height": 120
+  },
+  "open-slide": {
+    "width": 306,
+    "height": 132
+  },
+  "open-right": {
+    "width": 306,
+    "height": 132
+  },
+  "open-rise": {
+    "width": 306,
+    "height": 132
+  },
+  "open-drop": {
+    "width": 306,
+    "height": 132
+  },
+  "open-wipe": {
+    "width": 306,
+    "height": 132
+  },
+  "open-zoom": {
+    "width": 306,
+    "height": 132
+  },
+  "open-type": {
+    "width": 306,
+    "height": 132
+  },
+  "picture-ring": {
+    "width": 96,
+    "height": 96
+  },
+  "picture-orbit": {
+    "width": 96,
+    "height": 96
+  },
+  "picture-shine": {
+    "width": 96,
+    "height": 96
+  },
+  "picture-ripple": {
+    "width": 96,
+    "height": 96
+  },
+  "picture-flip": {
+    "width": 96,
+    "height": 96
+  },
+  "picture-reveal": {
+    "width": 96,
+    "height": 96
+  },
+  "layout-card": {
+    "width": 288,
+    "height": 120
+  },
+  "layout-divider": {
+    "width": 306,
+    "height": 132
+  },
+  "layout-mirror": {
+    "width": 281,
+    "height": 120
+  },
+  "layout-stacked": {
+    "width": 212,
+    "height": 233
+  },
+  "layout-banner": {
+    "width": 256,
+    "height": 192
+  },
+  "layout-compact": {
+    "width": 343,
+    "height": 76
+  }
+}
