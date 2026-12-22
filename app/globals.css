@@ -233,6 +233,93 @@
     text-decoration-color: var(--color-signal);
   }
 
+  .nav-link[aria-current="page"] {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-signal);
+  }
+
+  .button-center {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  @media (max-width: 63.99rem) {
+    .site-nav:not(.max-lg\:hidden) {
+      flex-basis: 100%;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.25rem;
+      padding-top: 1.25rem;
+    }
+
+    .site-nav .nav-link {
+      padding-block: 0.625rem;
+      font-size: 1.25rem;
+    }
+
+    .site-nav .button-main {
+      margin-top: 0.75rem;
+    }
+  }
+
+  .page-link {
+    display: inline-block;
+    margin-top: 2rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+
+  .page-link:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  .half {
+    padding: clamp(4rem, 8vw, 7rem) 1.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .half {
+      padding-inline: max(1.25rem, calc((100vw - 80rem) / 2)) 5rem;
+    }
+
+    .half + .half {
+      padding-inline: 5rem max(1.25rem, calc((100vw - 80rem) / 2));
+    }
+  }
+
+  .facts > div {
+    display: grid;
+    gap: 0.25rem 2rem;
+    border-top: 1px solid var(--color-line);
+    padding-block: 1.25rem;
+  }
+
+  .facts dt {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  .facts dd {
+    color: var(--color-soft);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 40rem) {
+    .facts > div {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+  }
+
   /* The email sheet runs off the right edge and into the white page below. */
   .hero {
     background: linear-gradient(var(--color-stage) calc(100% - 4rem), white 0);

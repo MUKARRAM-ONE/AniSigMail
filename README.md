@@ -74,7 +74,7 @@ bun install
 bun run dev
 ```
 
-Open http://localhost:3000. The home page introduces AniSigMail, and the editor is at http://localhost:3000/create.
+Open http://localhost:3000. The website has pages for animations, layouts, Make it HD, AI agents and help. The editor is at http://localhost:3000/create.
 
 ## AI agent skill
 

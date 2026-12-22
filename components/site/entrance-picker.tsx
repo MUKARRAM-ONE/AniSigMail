@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { ENTRANCE_IDS, ENTRANCES, type EntranceId } from "@/lib/engine/entrance";
 import { MotionToggle, MovingPicture } from "./moving-picture";
+import { UseDesign } from "./use-design";
 
 export function EntrancePicker() {
   const group = useId();
@@ -30,7 +31,12 @@ export function EntrancePicker() {
             className="h-auto w-full max-w-130"
           />
         </div>
-        <MotionToggle className="mt-3" />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <UseDesign design={{ entrance, motion: "signature" }} className="button-main button-large">
+            Use this animation
+          </UseDesign>
+          <MotionToggle />
+        </div>
       </div>
     </div>
   );

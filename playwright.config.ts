@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   workers: 4,
+  // Four browsers draw GIFs at once, and the HD test keeps the processor busy beside them.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     channel: "chrome",

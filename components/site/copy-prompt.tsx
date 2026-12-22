@@ -4,7 +4,9 @@ import { useState } from "react";
 
 const COPIED_MS = 2500;
 
-export function CopyPrompt({ text }: { text: string }) {
+type Props = { text: string; action: string; done: string };
+
+export function CopyPrompt({ text, action, done }: Props) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copy() {
@@ -24,10 +26,10 @@ export function CopyPrompt({ text }: { text: string }) {
       </pre>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <button type="button" className="button-ink button-large" onClick={() => void copy()}>
-          {status === "copied" ? "Copied" : "Copy for my agent"}
+          {status === "copied" ? "Copied" : action}
         </button>
         <span role="status">
-          {status === "copied" && "Paste it into your agent's chat."}
+          {status === "copied" && done}
           {status === "failed" && "Your browser blocked copying. Select the text above and copy it."}
         </span>
       </div>
