@@ -32,6 +32,18 @@ test("edits appear in the preview and survive a reload", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test("the logo and browser icons load", async ({ page, request }) => {
+  await open(page);
+  const logo = page.getByRole("img", { name: "anisigmail" });
+  await expect(logo).toBeVisible();
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const icons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) =>
+    links.map((link) => (link as HTMLLinkElement).href),
+  );
+  expect(icons).toHaveLength(3);
+  for (const icon of icons) expect((await request.get(icon)).ok()).toBe(true);
+});
+
 test("choices work from the keyboard without moving the page", async ({ page }) => {
   await open(page);
   await page.getByRole("radio", { name: "Card" }).focus();
@@ -106,6 +118,43 @@ test("an uploaded photo changes the picture, and a bad file is explained", async
   await expect.poll(() => image.getAttribute("src")).not.toBe(before);
   await page.getByLabel("Upload logo").setInputFiles({ name: "a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Choose a PNG, JPEG, GIF or WebP image.")).toBeVisible();
+});
+
+test("chosen pictures are shown in the form, can be dropped in, and can be removed", async ({ page }) => {
+  await open(page);
+  await page.getByLabel("Upload photo").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PNG });
+  const photo = page.getByRole("img", { name: "Your photo" });
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+
+  const files = await page.evaluateHandle((base64) => {
+    const bytes = Uint8Array.from(atob(base64), (letter) => letter.charCodeAt(0));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bytes], "logo.png", { type: "image/png" }));
+    return transfer;
+  }, PNG.toString("base64"));
+  await page.getByText("Upload logo").dispatchEvent("drop", { dataTransfer: files });
+  await expect(page.getByRole("img", { name: "Your logo" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Remove photo" }).click();
+  await expect(photo).toHaveCount(0);
+  await expect(page.getByLabel("Upload photo")).toBeAttached();
+  await expect(page.getByRole("img", { name: "Your logo" })).toBeVisible();
+});
+
+test("a picture link shows the picture, or says that it does not open", async ({ page, context }) => {
+  await context.route("https://pictures.test/**", (route) =>
+    route.request().url().endsWith("/me.png")
+      ? route.fulfill({ body: PNG, contentType: "image/png", headers: { "access-control-allow-origin": "*" } })
+      : route.fulfill({ status: 404 }),
+  );
+  await page.goto("/");
+  await expect(copyButton(page)).toBeEnabled();
+  const link = page.getByLabel("Or paste a photo link");
+  await link.fill("https://pictures.test/missing.png");
+  await expect(page.getByText("No picture opens at this link.")).toBeVisible();
+  await link.fill("https://pictures.test/me.png");
+  await expect(page.getByRole("img", { name: "Your photo" })).toBeVisible();
 });
 
 test("saved settings can be opened again", async ({ page }) => {

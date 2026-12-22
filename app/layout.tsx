@@ -3,7 +3,7 @@ import "@fontsource-variable/schibsted-grotesk";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Animated email signature maker",
+  title: "AniSigMail: animated email signature maker",
   description: "Design an animated email signature, copy it, and paste it into your email app.",
 };
 

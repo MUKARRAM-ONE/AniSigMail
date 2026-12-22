@@ -1,4 +1,9 @@
-# AniSigMail
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" alt="AniSigMail" width="420">
+  </picture>
+</h1>
 
 Make an email signature that moves. Add your details, choose how each line opens, then copy it into your email app.
 

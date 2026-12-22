@@ -1,15 +1,37 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState } from "react";
+import { resolveImageLink } from "@/lib/engine/links";
 import { ACCEPTED_IMAGES, readPicture } from "@/lib/web/files";
 import { TextField } from "./fields";
 
+const THUMBNAIL = 96;
+
 type Props = { label: string; value: string; error?: string; onChange: (value: string) => void };
+
+function Thumbnail({ src, label }: { src: string; label: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="text-sm text-alert">No picture opens at this link.</span>;
+  return (
+    <Image
+      src={src}
+      alt={`Your ${label}`}
+      width={THUMBNAIL}
+      height={THUMBNAIL}
+      unoptimized
+      className="h-24 w-auto max-w-full rounded object-contain"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 export function PictureField({ label, value, error, onChange }: Props) {
   const id = useId();
   const [problem, setProblem] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
   const uploaded = value.startsWith("data:");
+  const src = uploaded ? value : resolveImageLink(value)?.url;
 
   async function upload(file: File | undefined) {
     if (!file) return;
@@ -23,26 +45,40 @@ export function PictureField({ label, value, error, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
-        <label htmlFor={id} className="button-quiet cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pen">
-          {uploaded ? `Replace ${label}` : `Upload ${label}`}
-          <input
-            id={id}
-            type="file"
-            accept={ACCEPTED_IMAGES}
-            className="sr-only"
-            onChange={(event) => {
-              void upload(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
-        {value && (
-          <button type="button" className="button-text" onClick={() => onChange("")}>
-            Remove {label}
-          </button>
-        )}
-      </div>
+      <label
+        htmlFor={id}
+        className="picture-box"
+        data-over={over}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setOver(false);
+          void upload(event.dataTransfer.files[0]);
+        }}
+      >
+        {src && <Thumbnail key={src} src={src} label={label} />}
+        <span className="font-bold">{value ? `Replace ${label}` : `Upload ${label}`}</span>
+        {!value && <span className="text-sm text-soft">or drop it here</span>}
+        <input
+          id={id}
+          type="file"
+          accept={ACCEPTED_IMAGES}
+          className="sr-only"
+          onChange={(event) => {
+            void upload(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      {value && (
+        <button type="button" className="button-text" onClick={() => onChange("")}>
+          Remove {label}
+        </button>
+      )}
       {!uploaded && (
         <TextField label={`Or paste a ${label} link`} type="url" placeholder="Google Drive or web link" value={value} error={error} onChange={onChange} />
       )}
