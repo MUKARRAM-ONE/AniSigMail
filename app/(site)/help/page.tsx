@@ -15,6 +15,7 @@ const QUESTIONS = [
   ["Can people click my links?", "Yes. Your email, phone, website, social links and button are real links below the picture."],
   ["Where do my details go?", "Nowhere. Your details and pictures stay in your browser, there is no account, and signatures contain no tracking."],
   ["Can I change my signature later?", "Yes. The editor remembers your work in this browser. Use Save settings to keep a file you can open on another computer."],
+  ["Can I host it myself?", "Yes. Run it with Docker, or put the finished files on any web host. The README on GitHub has the steps."],
   ["What does it cost?", "Nothing. AniSigMail is free and open source under the MIT license."],
 ] as const;
 

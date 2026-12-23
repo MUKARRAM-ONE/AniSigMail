@@ -8,7 +8,8 @@ import { PAGES } from "@/lib/web/site";
 
 export function SiteHeader() {
   const menu = useId();
-  const path = usePathname();
+  // The self-hosted version ends its addresses with a slash.
+  const path = usePathname().replace(/(.)\/$/, "$1");
   // Remembering the page the menu was opened on closes it after a visit to another page.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;

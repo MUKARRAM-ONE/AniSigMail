@@ -17,7 +17,7 @@ test("a typed name appears in a real signature and is carried into the editor", 
   const drawn = page.getByRole("img", { name: "Signature for Ana Ruiz" });
   await expect(drawn).toHaveAttribute("src", /^data:image\/gif/, { timeout: 15_000 });
   await page.getByLabel("Your name").press("Enter");
-  await expect(page).toHaveURL(/\/create$/);
+  await expect(page).toHaveURL(/\/create\/?$/);
   await expect(page.getByLabel("Full name")).toHaveValue("Ana Ruiz");
   expect(problems).toEqual([]);
 });
@@ -68,7 +68,7 @@ test("the header leads to every page and marks the current one", async ({ page }
   const titles = new Set([await page.title()]);
   for (const [name, path] of [["Animations", "/animations"], ["Layouts", "/layouts"], ["Make it HD", "/hd"], ["AI agents", "/agents"], ["Help", "/help"]]) {
     await menu.getByRole("link", { name }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page).toHaveURL(new RegExp(`${path}/?$`));
     await expect(menu.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     titles.add(await page.title());
@@ -84,7 +84,7 @@ test("the phone menu opens, leads to a page and closes", async ({ page }) => {
   await expect(link).toBeHidden();
   await page.getByRole("button", { name: "Menu" }).click();
   await link.click();
-  await expect(page).toHaveURL(/\/layouts$/);
+  await expect(page).toHaveURL(/\/layouts\/?$/);
   await expect(link).toBeHidden();
 });
 

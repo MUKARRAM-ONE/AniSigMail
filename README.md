@@ -47,6 +47,7 @@ Make an email signature that moves. Add your details, choose how each line opens
 - **Copy and paste** into your email app, with steps for each one, or download the GIF.
 - **Save your settings** to a file and open them later.
 - **An AI agent skill and a command line tool** that use the same engine as the website.
+- **Host it yourself** with one Docker command, or as plain files on any web host.
 - **Private.** Your details and pictures stay on your device. Signatures contain no tracking.
 
 ![A noisy flower photo and a blurry logo, before and after Make it HD](docs/media/hd.png)
@@ -75,6 +76,56 @@ bun run dev
 ```
 
 Open http://localhost:3000. The website has pages for animations, layouts, Make it HD, AI agents and help. The editor is at http://localhost:3000/create.
+
+## Host it yourself
+
+AniSigMail needs no database, accounts or settings. Signatures are made in each visitor's browser, so your server only sends files.
+
+### With Docker
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/) with Compose.
+
+```bash
+git clone https://github.com/MUKARRAM-ONE/AniSigMail.git
+cd AniSigMail
+docker compose up -d
+```
+
+Open http://localhost:3000. The first start builds the site, which can take a few minutes.
+
+| To do this | Run |
+|---|---|
+| Use another port | `PORT=8080 docker compose up -d`, or put `PORT=8080` in a file named `.env` |
+| Update | `git pull`, then `docker compose up -d --build` |
+| Stop | `docker compose down` |
+
+Without Compose or a copy of the code:
+
+```bash
+docker build -t anisigmail https://github.com/MUKARRAM-ONE/AniSigMail.git#main
+docker run -d --name anisigmail -p 3000:8080 --restart unless-stopped anisigmail
+```
+
+### On any web host
+
+Build the site as plain files, then upload everything inside the `out` folder. It needs [Bun](https://bun.sh) and Node 20.9 or newer on the computer that builds it.
+
+```bash
+bun install
+bun run export
+```
+
+On hosts that build from GitHub, set the build command to `bun run export` and the output folder to `out`. The site must be at the top of its address, such as `signatures.example.com`, and not in a folder like `example.com/signatures`.
+
+### Your own domain
+
+Use `https`, because browsers limit copying on plain `http` addresses other than `localhost`. For Docker, a web server such as [Caddy](https://caddyserver.com) gets the certificate for you. This is its whole `Caddyfile`:
+
+```
+signatures.example.com {
+	reverse_proxy localhost:3000
+}
+```
 
 ## AI agent skill
 
@@ -173,6 +224,7 @@ Some email apps show only the first frame of a GIF, so the first frame is always
 ```bash
 bun run test        # engine, generator and skill
 bun run build && bun run test:e2e   # browser tests, using installed Chrome
+SITE_URL=http://localhost:3000 bun run test:e2e   # the same tests on a site that is running, such as Docker
 bun run skill:build # repack the skill after changing the engine
 bun run site:build  # redraw the home page signatures after changing the engine
 ```

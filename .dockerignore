@@ -1,0 +1,14 @@
+# Only what the site build needs goes into the image.
+.*
+!.dockerignore
+AGENTS.md
+docs
+node_modules
+out
+playwright-report
+signature-output
+skills
+specs
+test-results
+tests
+*.tsbuildinfo
